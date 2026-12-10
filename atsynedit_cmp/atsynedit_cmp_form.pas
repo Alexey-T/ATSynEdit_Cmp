@@ -184,6 +184,7 @@ procedure CloseFormAutoCompletion;
 implementation
 
 uses
+  Math,
   LCLIntf, //SetWindowPos()
   ATCanvasPrimitives,
   ATStrings,
@@ -193,10 +194,40 @@ uses
   ATSynEdit_Commands,
   ATSynEdit_Cmp_RenderHTML,
   ATSynEdit_Keymap,
-  ATFlatThemes,
-  Math;
+  ATFlatThemes;
 
 {$R *.lfm}
+
+procedure SDeleteHtmlTags(var S: string);
+var
+  i, j, Len: SizeInt;
+  InTag: Boolean;
+begin
+  Len := Length(S);
+  if Len = 0 then Exit;
+
+  UniqueString(S);
+  j := 1;
+  InTag := False;
+
+  for i := 1 to Len do
+  begin
+    case S[i] of
+      '<': InTag := True;
+      '>': InTag := False;
+    else
+      if not InTag then
+      begin
+        S[j] := S[i];
+        Inc(j);
+      end;
+    end;
+  end;
+
+  if j <= Len then
+    SetLength(S, j - 1);
+end;
+
 
 procedure CloseFormAutoCompletion;
 begin
